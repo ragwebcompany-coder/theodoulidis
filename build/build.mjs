@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 import { BASE, BIZ, DOCTORS, SERVICES, AREAS, POSTS, RESEARCH, CLINIC_PHOTOS } from "./data.mjs";
 import { generateAssets } from "./assets.mjs";
 
+// αλλάζει σε κάθε build, ώστε οι browsers να μην κρατούν παλιό styles.css / main.js
+const ASSET_V = new Date().toISOString().slice(0, 16).replace(/\D/g, "");
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const out = (p, html) => {
   const full = resolve(ROOT, p);
@@ -129,7 +131,7 @@ function head({ depth, title, desc, canonical, keywords, ld = [], image = "asset
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="${r("styles.css")}" />
+  <link rel="stylesheet" href="${r("styles.css")}?v=${ASSET_V}" />
   ${ldTags ? "\n  " + ldTags : ""}
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ""}>`;
@@ -191,7 +193,7 @@ function header(depth, active = "") {
         <span class="head-phone-icon" aria-hidden="true">✆</span>
         <a href="tel:${BIZ.phoneIntl}">${esc(BIZ.phoneDisplay)}</a>
       </div>
-      ${mapA(`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>${esc(BIZ.street)}, ${esc(BIZ.city)}</span>`, "head-address")}
+      ${mapA(`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#c0868f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>${esc(BIZ.street)}, ${esc(BIZ.city)}</span>`, "head-address")}
     </div>
   </header>`;
 }
@@ -250,7 +252,7 @@ function footer(depth) {
       <p class="cb-credit">Made by <a href="https://clinicbrain.gr/?utm_source=client-site&amp;utm_medium=footer&amp;utm_campaign=made-by" target="_blank" rel="noopener noreferrer">CLINICBRAIN</a></p>
     </section>
   </footer>
-  <script src="${r("main.js")}" defer></script>
+  <script src="${r("main.js")}?v=${ASSET_V}" defer></script>
 </body>
 </html>`;
 }
