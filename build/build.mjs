@@ -1,12 +1,12 @@
 // ============================================================
-//  Specialized Women's Care — Version 2 (layout: drvenetis.com)
+//  Specialized Women's Care – Version 2 (layout: drvenetis.com)
 //  static site generator ·  Run:  node build/build.mjs
 //  Content identical to Version 1 (build/data.mjs)
 // ============================================================
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BASE, BIZ, DOCTORS, SERVICES, AREAS, POSTS } from "./data.mjs";
+import { BASE, BIZ, DOCTORS, SERVICES, AREAS, POSTS, RESEARCH, CLINIC_PHOTOS } from "./data.mjs";
 import { generateAssets } from "./assets.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,13 +22,16 @@ const abs = (p) => `${BASE}/${p}`;
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const attr = (s) => esc(s).replace(/"/g, "&quot;");
-const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(BIZ.mapQuery)}&output=embed`;
-const mapLink = `https://www.google.com/maps?q=${encodeURIComponent(BIZ.mapQuery)}`;
+// ο χάρτης & κάθε σύνδεσμος διεύθυνσης δείχνουν στην καταχώριση του ιατρείου στο Google Maps
+const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(BIZ.mapsPlace)}&output=embed`;
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(BIZ.mapsPlace)}`;
+const mapA = (inner, cls = "") =>
+  `<a href="${mapLink}" target="_blank" rel="noopener noreferrer"${cls ? ` class="${cls}"` : ""} title="Άνοιγμα στο Google Maps">${inner}</a>`;
 
 // article thumbnails, assigned round-robin to the generated placeholders
 const postThumb = (slug) => {
   const i = POSTS.findIndex((p) => p.slug === slug);
-  return `assets/post-${(i < 0 ? 0 : i % 6) + 1}.svg`;
+  return `assets/post-${(i < 0 ? 0 : i % 6) + 1}.jpg`;
 };
 
 // ---- structured data: the clinic ------------------------------------
@@ -62,7 +65,7 @@ const clinicLD = {
   employee: DOCTORS.map((d) => ({
     "@type": "Physician",
     name: d.name,
-    jobTitle: `${d.role} — ${d.subrole}`,
+    jobTitle: `${d.role} - ${d.subrole}`,
   })),
 };
 
@@ -125,7 +128,7 @@ function head({ depth, title, desc, canonical, keywords, ld = [], image = "asset
   <link rel="apple-touch-icon" href="${r("assets/apple-touch-icon.png")}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="${r("styles.css")}" />
   ${ldTags ? "\n  " + ldTags : ""}
 </head>
@@ -139,9 +142,6 @@ function header(depth, active = "") {
   const svcLinks = SERVICES.map(
     (s) => `<li><a href="${r("ypiresies/" + s.slug + ".html")}">${esc(s.nav)}</a></li>`
   ).join("\n                ");
-  const areaLinks = AREAS.map(
-    (a) => `<li><a href="${r("perioches/" + a.slug + ".html")}">${esc(a.name)}</a></li>`
-  ).join("\n                ");
   const docLinks = DOCTORS.map(
     (d) => `<li><a href="${r("oi-giatroi.html")}#${d.slug}">${esc(d.name)}</a></li>`
   ).join("\n                ");
@@ -150,7 +150,7 @@ function header(depth, active = "") {
   <a class="skip-link" href="#main">Μετάβαση στο περιεχόμενο</a>
   <header id="top">
     <div class="head-flex">
-      <a href="${r("index.html")}" aria-label="${attr(BIZ.name)} — Αρχική">
+      <a href="${r("index.html")}" aria-label="${attr(BIZ.name)} – Αρχική">
         <figure class="head-logo">
           <img src="${r("assets/logo-emblem.png")}" alt="" class="logo-emblem" width="481" height="461" />
           <img src="${r("assets/logo-wordmark.png")}" alt="${attr(BIZ.name)}" class="logo-wordmark" width="489" height="66" />
@@ -170,7 +170,8 @@ function header(depth, active = "") {
               <a href="${r("oi-giatroi.html")}"${on("about")}>ΟΙ ΙΑΤΡΟΙ</a>
               <ul class="sub-menu">
                 ${docLinks}
-                <li><a href="${r("oi-giatroi.html")}">Το Ιατρείο μας</a></li>
+                <li><a href="${r("oi-giatroi.html")}#erevnitiko-ergo">${esc(RESEARCH.title)}</a></li>
+                <li><a href="${r("oi-giatroi.html")}#iatreio">Το Ιατρείο μας</a></li>
               </ul>
             </li>
             <li class="menu-item has-children">
@@ -179,21 +180,18 @@ function header(depth, active = "") {
                 ${svcLinks}
               </ul>
             </li>
-            <li class="menu-item has-children">
-              <a href="${r("perioches/index.html")}"${on("areas")}>ΠΕΡΙΟΧΕΣ</a>
-              <ul class="sub-menu">
-                ${areaLinks}
-              </ul>
-            </li>
             <li class="menu-item"><a href="${r("blog/index.html")}"${on("blog")}>ΧΡΗΣΙΜΕΣ ΠΛΗΡΟΦΟΡΙΕΣ</a></li>
             <li class="menu-item"><a href="${r("epikoinonia.html")}"${on("contact")}>ΕΠΙΚΟΙΝΩΝΙΑ</a></li>
           </ul>
         </div>
       </nav>
     </div>
-    <div class="head-phone">
-      <span class="head-phone-icon" aria-hidden="true">✆</span>
-      <a href="tel:${BIZ.phoneIntl}">${esc(BIZ.phoneDisplay)}</a>
+    <div class="head-contact">
+      <div class="head-phone">
+        <span class="head-phone-icon" aria-hidden="true">✆</span>
+        <a href="tel:${BIZ.phoneIntl}">${esc(BIZ.phoneDisplay)}</a>
+      </div>
+      ${mapA(`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>${esc(BIZ.street)}, ${esc(BIZ.city)}</span>`, "head-address")}
     </div>
   </header>`;
 }
@@ -220,7 +218,7 @@ function footer(depth) {
 
       <div class="foot-col">
         <h3>Επικοινωνία</h3>
-        <p>${esc(BIZ.street)}, ${esc(BIZ.floor)}<br />${esc(BIZ.postal)}, ${esc(BIZ.city)}</p>
+        <p>${mapA(`${esc(BIZ.street)}, ${esc(BIZ.floor)}<br />${esc(BIZ.postal)}, ${esc(BIZ.city)}`)}</p>
         <div><label>T:</label><a href="tel:${BIZ.phoneIntl}">${esc(BIZ.phoneDisplay)}</a></div>
         <div><a href="mailto:${BIZ.email}">${esc(BIZ.email)}</a></div>
         <p class="foot-emergency"><label>Επείγοντα:</label>${BIZ.emergency.map((e) => `<a href="tel:${e.intl}">${esc(e.display)}</a>`).join("")}</p>
@@ -361,7 +359,7 @@ function pageHome() {
       <div class="Acolumn Col1">
         <div class="doctor-c">
           <picture class="Apic">
-            <img src="${r("assets/doc-" + d.slug.split("-")[0] + ".svg")}" alt="${attr(d.name)}, ${attr(d.role)} — ${attr(d.subrole)}" width="900" height="900" loading="lazy" />
+            <img src="${r("assets/doc-" + d.slug.split("-")[0] + ".svg")}" alt="${attr(d.name)}, ${attr(d.role)} - ${attr(d.subrole)}" width="900" height="900" loading="lazy" />
           </picture>
           <span class="circle1" aria-hidden="true"></span>
           <span class="circle2" aria-hidden="true"></span>
@@ -372,7 +370,7 @@ function pageHome() {
         <h2>${esc(first)} <strong>${esc(surname)}</strong></h2>
         <p class="doc-role">${esc(d.role)} · ${esc(d.subrole)}</p>
         <p class="doc-short">${esc(d.short)}</p>
-        ${more(r("oi-giatroi.html") + "#" + d.slug, "Βιογραφικό — " + d.name)}
+        ${more(r("oi-giatroi.html") + "#" + d.slug, "Βιογραφικό – " + d.name)}
       </div>
     </div>`;
   }).join("");
@@ -385,8 +383,8 @@ function pageHome() {
 
   return head({
     depth,
-    title: "Γυναικολόγος Θεσσαλονίκη | Specialized Women's Care — Δρ. Θεοδουλίδης",
-    desc: "Specialized Women's Care — Δρ. Βασίλης & Δρ. Ιάκωβος Θεοδουλίδης, Μαιευτήρες Γυναικολόγοι στο κέντρο της Θεσσαλονίκης. Γυναικολογία, ουρογυναικολογία, γυναικολογική ογκολογία, ενδοσκοπική χειρουργική & μαιευτική. Κατόπιν ραντεβού.",
+    title: "Γυναικολόγος Θεσσαλονίκη | Specialized Women's Care – Δρ. Θεοδουλίδης",
+    desc: "Specialized Women's Care – Δρ. Βασίλης & Δρ. Ιάκωβος Θεοδουλίδης, Μαιευτήρες Γυναικολόγοι στο κέντρο της Θεσσαλονίκης. Γυναικολογία, ουρογυναικολογία, γυναικολογική ογκολογία, ενδοσκοπική χειρουργική & μαιευτική. Κατόπιν ραντεβού.",
     canonical: "index.html",
     keywords: "γυναικολόγος Θεσσαλονίκη, μαιευτήρας Θεσσαλονίκη, ουρογυναικολόγος, γυναικολόγος ογκολόγος, γυναικολογική ογκολογία, λαπαροσκόπηση, κολποσκόπηση, Θεοδουλίδης",
     ld,
@@ -400,7 +398,7 @@ function pageHome() {
     <div class="Acolumns home-cover A-reveal">
       <div class="Acolumn Col1">
         <h1>Είσαι μοναδική. Το ίδιο και οι ανάγκες σου.</h1>
-        <h2>Μαιευτήρες — Γυναικολόγοι,<br />εξειδικευμένη &amp; εξατομικευμένη φροντίδα</h2>
+        <h2>Μαιευτήρες - Γυναικολόγοι,<br />εξειδικευμένη &amp; εξατομικευμένη φροντίδα</h2>
       </div>
       <div class="Acolumn Col2">
         <span class="line line-1" aria-hidden="true"></span>
@@ -445,13 +443,13 @@ function pageHome() {
       </div>
       <div class="Acolumn Col2">
         <a class="Apic" href="${r("ypiresies/gynaikologia.html")}" tabindex="-1" aria-hidden="true">
-          <img src="${r("assets/card-gynaikologia.svg")}" alt="" width="900" height="900" loading="lazy" />
+          <img src="${r("assets/card-gynaikologia.jpg")}" alt="" width="900" height="900" loading="lazy" />
         </a>
         <h3><a href="${r("ypiresies/gynaikologia.html")}">Γυναικολογία &amp; Πρόληψη</a></h3>
       </div>
       <div class="Acolumn Col3">
         <a class="Apic" href="${r("ypiresies/maieutiki.html")}" tabindex="-1" aria-hidden="true">
-          <img src="${r("assets/card-maieutiki.svg")}" alt="" width="900" height="900" loading="lazy" />
+          <img src="${r("assets/card-maieutiki.jpg")}" alt="" width="900" height="900" loading="lazy" />
         </a>
         <h3><a href="${r("ypiresies/maieutiki.html")}">Μαιευτική Φροντίδα</a></h3>
       </div>
@@ -498,7 +496,7 @@ function pageAbout() {
       "@context": "https://schema.org",
       "@type": "Physician",
       name: d.name,
-      jobTitle: `${d.role} — ${d.subrole}`,
+      jobTitle: `${d.role} - ${d.subrole}`,
       image: abs(`assets/doc-${d.slug.split("-")[0]}.svg`),
       url: abs("oi-giatroi.html") + "#" + d.slug,
       worksFor: { "@id": `${BASE}/#clinic` },
@@ -512,14 +510,13 @@ function pageAbout() {
       <div class="Acolumn Col1">
         <div class="doctor-c">
           <picture class="Apic">
-            <img src="${r("assets/doc-" + d.slug.split("-")[0] + ".svg")}" alt="${attr(d.name)}, ${attr(d.role)} — ${attr(d.subrole)}" width="900" height="900" loading="lazy" />
+            <img src="${r("assets/doc-" + d.slug.split("-")[0] + ".svg")}" alt="${attr(d.name)}, ${attr(d.role)} - ${attr(d.subrole)}" width="900" height="900" loading="lazy" />
           </picture>
           <span class="circle1" aria-hidden="true"></span>
           <span class="circle2" aria-hidden="true"></span>
         </div>
       </div>
       <div class="Acolumn Col2">
-        <p class="doc-kicker">${esc(d.badgeK)}</p>
         <h2>${esc(d.name)}</h2>
         <p class="doc-role">${esc(d.role)} · ${esc(d.subrole)}</p>
         ${d.bio.map((p) => `<p class="doc-bio">${esc(p)}</p>`).join("\n        ")}
@@ -532,8 +529,8 @@ function pageAbout() {
 
   return head({
     depth,
-    title: "Οι Ιατροί — Δρ. Βασίλης & Δρ. Ιάκωβος Θεοδουλίδης | Specialized Women's Care",
-    desc: "Γνωρίστε τους Δρ. Βασίλη Θεοδουλίδη (Γυναικολόγος Ογκολόγος) & Δρ. Ιάκωβο Θεοδουλίδη (Ουρογυναικολόγος), Μαιευτήρες — Γυναικολόγους στη Θεσσαλονίκη, με εξειδίκευση & ακαδημαϊκό έργο.",
+    title: "Οι Ιατροί – Δρ. Βασίλης & Δρ. Ιάκωβος Θεοδουλίδης | Specialized Women's Care",
+    desc: "Γνωρίστε τους Δρ. Βασίλη Θεοδουλίδη (Γυναικολόγος Ογκολόγος) & Δρ. Ιάκωβο Θεοδουλίδη (Ουρογυναικολόγος), Μαιευτήρες - Γυναικολόγους στη Θεσσαλονίκη, με εξειδίκευση & ακαδημαϊκό έργο.",
     canonical: "oi-giatroi.html",
     keywords: "Βασίλης Θεοδουλίδης, Ιάκωβος Θεοδουλίδης, γυναικολόγος ογκολόγος Θεσσαλονίκη, ουρογυναικολόγος Θεσσαλονίκη, μαιευτήρας",
     ld,
@@ -543,10 +540,32 @@ function pageAbout() {
     crumbs(depth, trail) +
     `
   <main id="main" class="A-content A-page-content">
-    ${pageHero("Οι Ιατροί", "Εξειδίκευση, εμπειρία & ανθρώπινη φροντίδα", "Δύο Μαιευτήρες — Γυναικολόγοι με ακαδημαϊκή κατάρτιση, διεθνείς εξειδικεύσεις και κοινή φιλοσοφία: την εξατομικευμένη φροντίδα κάθε γυναίκας.")}
+    ${pageHero("Οι Ιατροί", "Εξειδίκευση, εμπειρία & ανθρώπινη φροντίδα", "Δύο Μαιευτήρες - Γυναικολόγοι με ακαδημαϊκή κατάρτιση, διεθνείς εξειδικεύσεις και κοινή φιλοσοφία: την εξατομικευμένη φροντίδα κάθε γυναίκας.")}
 ${docSections}
+    <section class="research" id="erevnitiko-ergo">
+      <div class="title-A">
+        <h2>${esc(RESEARCH.title)}</h2>
+        <div class="line" aria-hidden="true"></div>
+      </div>
+      <p class="research-intro">${esc(RESEARCH.intro)}</p>
+      ${RESEARCH.publications.length ? `<ol class="pubs">
+        ${RESEARCH.publications.map((p) => `<li>${esc(p.authors)} <strong>${p.url ? `<a href="${attr(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a>` : esc(p.title)}</strong> <em>${esc(p.journal)}</em>${p.year ? `, ${esc(p.year)}` : ""}.</li>`).join("\n        ")}
+      </ol>` : ""}
+    </section>
+
+    <section class="clinic" id="iatreio">
+      <div class="title-A">
+        <h2>Το Ιατρείο μας</h2>
+        <div class="line" aria-hidden="true"></div>
+        <p>${mapA(`${esc(BIZ.street)}, ${esc(BIZ.floor)}`)}</p>
+      </div>
+      <div class="clinic-grid">
+        ${CLINIC_PHOTOS.map(([src, alt]) => `<figure><img src="${r(src)}" alt="${attr(alt)}" width="1200" height="900" loading="lazy" /></figure>`).join("\n        ")}
+      </div>
+    </section>
+
     <section class="quote-band">
-      <blockquote>Στεκόμαστε δίπλα σε κάθε γυναίκα με <em>επιστημονική αρτιότητα</em>, ανθρώπινη ζεστασιά και απόλυτο σεβασμό — για ασφάλεια, αποτελεσματικότητα και ποιότητα ζωής.</blockquote>
+      <blockquote>Στεκόμαστε δίπλα σε κάθε γυναίκα με <em>επιστημονική αρτιότητα</em>, ανθρώπινη ζεστασιά και απόλυτο σεβασμό – για ασφάλεια, αποτελεσματικότητα και ποιότητα ζωής.</blockquote>
       <cite>${esc(BIZ.name)} · ${esc(BIZ.city)}</cite>
     </section>
   </main>` +
@@ -602,7 +621,7 @@ function pageServicesHub() {
     crumbs(depth, trail) +
     `
   <main id="main" class="A-content A-page-content">
-    ${pageHero("Υπηρεσίες", "Ολοκληρωμένη γυναικολογική & μαιευτική φροντίδα", "Από την πρόληψη και τη διάγνωση μέχρι την εξειδικευμένη χειρουργική και τη μαιευτική παρακολούθηση — ολόκληρο το φάσμα της γυναικείας υγείας.")}
+    ${pageHero("Υπηρεσίες", "Ολοκληρωμένη γυναικολογική & μαιευτική φροντίδα", "Από την πρόληψη και τη διάγνωση μέχρι την εξειδικευμένη χειρουργική και τη μαιευτική παρακολούθηση – ολόκληρο το φάσμα της γυναικείας υγείας.")}
     <div class="page-grid">${cards}
     </div>
   </main>` +
@@ -675,7 +694,7 @@ function pageService(s, idx) {
           <p>${esc(BIZ.note)} Επικοινωνήστε για να σας εξυπηρετήσουμε.</p>
           <a href="tel:${BIZ.phoneIntl}" class="btn btn-block">${esc(BIZ.phoneDisplay)}</a>
           <a href="mailto:${BIZ.email}" class="btn btn-ghost btn-block">Email</a>
-          <p class="aside-meta">${esc(BIZ.street)}, ${esc(BIZ.floor)}<br />${esc(BIZ.city)}, ${esc(BIZ.postal)}</p>
+          <p class="aside-meta">${mapA(`${esc(BIZ.street)}, ${esc(BIZ.floor)}<br />${esc(BIZ.city)}, ${esc(BIZ.postal)}`)}</p>
         </div>
         <div class="aside-card">
           <h3>Άλλες υπηρεσίες</h3>
@@ -714,7 +733,7 @@ function pageAreasHub() {
   ).join("");
   return head({
     depth,
-    title: "Περιοχές που Εξυπηρετούμε — Θεσσαλονίκη | Specialized Women's Care",
+    title: "Περιοχές που Εξυπηρετούμε – Θεσσαλονίκη | Specialized Women's Care",
     desc: "Με έδρα την Τσιμισκή 34, εξυπηρετούμε γυναίκες από όλη τη Θεσσαλονίκη: κέντρο, Καλαμαριά, Τούμπα, Χαριλάου, Πυλαία, Πανόραμα & Εύοσμο. Γυναικολογική & μαιευτική φροντίδα κοντά σας.",
     canonical: "perioches/index.html",
     keywords: "γυναικολόγος Θεσσαλονίκη περιοχές, γυναικολόγος Καλαμαριά, Τούμπα, Χαριλάου, Πυλαία, Εύοσμος",
@@ -782,7 +801,7 @@ function pageArea(a) {
       <aside class="detail-aside">
         <div class="aside-card">
           <h3>Στοιχεία επικοινωνίας</h3>
-          <p class="aside-meta">${esc(BIZ.street)}, ${esc(BIZ.floor)}<br />${esc(BIZ.city)}, ${esc(BIZ.postal)}</p>
+          <p class="aside-meta">${mapA(`${esc(BIZ.street)}, ${esc(BIZ.floor)}<br />${esc(BIZ.city)}, ${esc(BIZ.postal)}`)}</p>
           <a href="tel:${BIZ.phoneIntl}" class="btn btn-block">${esc(BIZ.phoneDisplay)}</a>
           <a href="mailto:${BIZ.email}" class="btn btn-ghost btn-block">Email</a>
           <p class="aside-meta">${esc(BIZ.note)}</p>
@@ -822,7 +841,7 @@ function pageBlogHub() {
   ).join("");
   const ld = [
     breadcrumbLD(trail),
-    { "@context": "https://schema.org", "@type": "Blog", name: BIZ.name + " — Blog", url: abs("blog/index.html"), inLanguage: "el" },
+    { "@context": "https://schema.org", "@type": "Blog", name: BIZ.name + " – Blog", url: abs("blog/index.html"), inLanguage: "el" },
   ];
   return head({
     depth,
@@ -938,7 +957,7 @@ function pageContact() {
   const emergencyLinks = BIZ.emergency.map((e) => `<a href="tel:${e.intl}">${esc(e.display)}</a>`).join(" · ");
   return head({
     depth,
-    title: "Επικοινωνία & Ραντεβού | Specialized Women's Care — Θεσσαλονίκη",
+    title: "Επικοινωνία & Ραντεβού | Specialized Women's Care – Θεσσαλονίκη",
     desc: `Επικοινωνήστε με το ιατρείο μας. ${BIZ.street}, ${BIZ.floor}, ${BIZ.city} ${BIZ.postal}. Τηλ. ${BIZ.phoneDisplay}, ${BIZ.email}. Φόρμα επικοινωνίας & χάρτης. Λειτουργία κατόπιν ραντεβού.`,
     canonical: "epikoinonia.html",
     keywords: "επικοινωνία γυναικολόγος Θεσσαλονίκη, ραντεβού γυναικολόγος, τηλέφωνο ιατρείου Τσιμισκή",
@@ -948,7 +967,7 @@ function pageContact() {
     crumbs(depth, trail) +
     `
   <main id="main" class="A-content A-page-content">
-    ${pageHero("Επικοινωνία", "Κλείστε το ραντεβού σας", BIZ.note + " Συμπληρώστε τη φόρμα ή επικοινωνήστε μαζί μας — θα σας απαντήσουμε το συντομότερο.")}
+    ${pageHero("Επικοινωνία", "Κλείστε το ραντεβού σας", BIZ.note + " Συμπληρώστε τη φόρμα ή επικοινωνήστε μαζί μας και θα σας απαντήσουμε το συντομότερο.")}
 
     <div class="emergency-band">
       <span aria-hidden="true">✚</span>
@@ -958,7 +977,7 @@ function pageContact() {
     <div class="contact-grid">
       <div class="contact-copy">
         <ul class="contact-list">
-          <li><span class="k">Διεύθυνση</span><span class="v">${esc(BIZ.street)}, ${esc(BIZ.floor)}<br />${esc(BIZ.city)}, Τ.Κ. ${esc(BIZ.postal)}</span></li>
+          <li><span class="k">Διεύθυνση</span><span class="v">${mapA(`${esc(BIZ.street)}, ${esc(BIZ.floor)}<br />${esc(BIZ.city)}, Τ.Κ. ${esc(BIZ.postal)}`)}<br />${mapA("Άνοιγμα στο Google Maps →", "map-link")}</span></li>
           <li><span class="k">Τηλέφωνο</span><span class="v"><a href="tel:${BIZ.phoneIntl}">${esc(BIZ.phoneDisplay)}</a></span></li>
           <li><span class="k">Επείγοντα</span><span class="v">${emergencyLinks}</span></li>
           <li><span class="k">Email</span><span class="v"><a href="mailto:${BIZ.email}">${esc(BIZ.email)}</a></span></li>
@@ -968,7 +987,7 @@ function pageContact() {
 
       <div class="contact-form-wrap">
         <form class="contact-form" action="https://formsubmit.co/${BIZ.email}" method="POST">
-          <input type="hidden" name="_subject" value="Νέο μήνυμα από την ιστοσελίδα — Specialized Women's Care" />
+          <input type="hidden" name="_subject" value="Νέο μήνυμα από την ιστοσελίδα – Specialized Women's Care" />
           <input type="hidden" name="_captcha" value="false" />
           <input type="hidden" name="_template" value="table" />
           <input type="hidden" name="_next" value="${abs("epikoinonia.html")}?sent=1" />
@@ -1002,7 +1021,7 @@ function pageContact() {
     </div>
 
     <div class="contact-map">
-      <iframe title="Χάρτης — ${attr(BIZ.street + ", " + BIZ.city)}" src="${mapEmbed}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <iframe title="Χάρτης – ${attr(BIZ.street + ", " + BIZ.city)}" src="${mapEmbed}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
     </div>
   </main>` +
     footer(depth);
@@ -1059,4 +1078,4 @@ POSTS.forEach((p) => write("blog/" + p.slug + ".html", pagePost(p)));
 out("sitemap.xml", buildSitemap());
 out("robots.txt", buildRobots());
 
-console.log(`✓ Version 2 — generated ${n} HTML pages + placeholder assets + sitemap.xml + robots.txt`);
+console.log(`✓ Version 2 – generated ${n} HTML pages + placeholder assets + sitemap.xml + robots.txt`);
