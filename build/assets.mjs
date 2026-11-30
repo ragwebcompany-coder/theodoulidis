@@ -121,21 +121,22 @@ export function generateAssets() {
   <circle cx="450" cy="450" r="290" fill="${a}" opacity="0.2"/>
   <path d="M240 560 C340 400 560 400 660 560" stroke="${a}" stroke-width="16" fill="none" opacity="0.5" stroke-linecap="round"/>`);
 
-  // home-B — two large circular cards
-  portrait("card-gynaikologia.svg", "Γυναικολογία & πρόληψη", P.rose, P.plum, "#ffffff");
-  portrait("card-maieutiki.svg", "Μαιευτική φροντίδα", P.mauve, P.wine, "#ffffff");
+  // home-B: assets/card-gynaikologia.jpg & card-maieutiki.jpg είναι πλέον πραγματικές
+  // φωτογραφίες (CC0) – δεν παράγονται εδώ.
 
   // Coloured band icons
   bandIcon("icon-prolipsi.svg", "Πρόληψη", `<path d="M60 34 L60 86 M34 60 L86 60"/>`);
-  bandIcon("icon-ogkologia.svg", "Γυναικολογική ογκολογία", `<path d="M60 88 C34 70 34 46 48 40 C56 36 60 44 60 44 C60 44 64 36 72 40 C86 46 86 70 60 88 Z"/>`);
+  // κορδέλα ευαισθητοποίησης (σύμβολο πρόληψης του καρκίνου)
+  bandIcon("icon-ogkologia.svg", "Γυναικολογική ογκολογία", `<path d="M46 90 L68 50 C73 41 69 30 60 30 C51 30 47 41 52 50 L74 90"/>`);
   bandIcon("icon-ourogynaikologia.svg", "Ουρογυναικολογία", `<path d="M60 32 C74 48 84 60 84 72 A24 24 0 0 1 36 72 C36 60 46 48 60 32 Z"/>`);
-  bandIcon("icon-maieutiki.svg", "Μαιευτική", `<circle cx="60" cy="46" r="12"/><path d="M38 88 C38 70 48 62 60 62 C72 62 82 70 82 88"/>`);
+  // έγκυος γυναίκα σε προφίλ
+  bandIcon("icon-maieutiki.svg", "Παρακολούθηση εγκυμοσύνης", `<circle cx="56" cy="33" r="8.500"/><path d="M52 44 C47 49 46 57 48 66 C49 74 49 82 48 92"/><path d="M60 44 C63 48 64 52 65 56 C76 58 81 66 78 74 C76 80 70 83 64 83 C64 86 64 89 64 92"/><path d="M57 56 C58 62 62 66 68 68"/>`);
 
-  // Article thumbnails
-  thumb("post-1.svg", "Άρθρο", P.blush);
-  thumb("post-2.svg", "Άρθρο", P.mist);
-  thumb("post-3.svg", "Άρθρο", P.sand);
-  thumb("post-4.svg", "Άρθρο", P.blush);
-  thumb("post-5.svg", "Άρθρο", P.mist);
-  thumb("post-6.svg", "Άρθρο", P.sand);
+  // Άρθρα: assets/post-1..6.jpg είναι πλέον πραγματικές φωτογραφίες (CC0) – δεν παράγονται εδώ.
+
+  // «Το Ιατρείο μας» – τέσσερα placeholders μέχρι να έρθουν οι φωτογραφίες του χώρου
+  thumb("clinic-1.svg", "Φωτογραφία ιατρείου", P.blush);
+  thumb("clinic-2.svg", "Φωτογραφία ιατρείου", P.mist);
+  thumb("clinic-3.svg", "Φωτογραφία ιατρείου", P.sand);
+  thumb("clinic-4.svg", "Φωτογραφία ιατρείου", P.blush);
 }

@@ -5,8 +5,10 @@
 
 :root {
   /* type — sans for the whole UI (as the reference), serif for pull-quotes */
-  --fontA: "Jost", "Helvetica Neue", Arial, sans-serif;
-  --fontB: "Cormorant Garamond", Georgia, serif;
+  /* Inter & EB Garamond έχουν ελληνικούς χαρακτήρες – ελληνικά και λατινικά (MSc, ESGE…)
+     βγαίνουν στην ίδια γραμματοσειρά, με σωστά κενά ανάμεσα στις λέξεις */
+  --fontA: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --fontB: "EB Garamond", Georgia, serif;
 
   /* the reference's four working colours, mapped to the SWC palette */
   --colorA: #874f5e;   /* wine   — headings, bands, footer            */
@@ -141,7 +143,16 @@ header nav ul.sub-menu li a { font-size: 18px; letter-spacing: 0; }
 header nav ul li:hover > ul.sub-menu,
 header nav ul li:focus-within > ul.sub-menu { display: block; }
 
-.head-phone { display: flex; align-items: center; position: absolute; top: 36px; right: 5%; }
+.head-contact { position: absolute; top: 36px; right: 5%; text-align: right; z-index: 100; }
+.head-phone { display: flex; align-items: center; justify-content: flex-end; }
+.head-address {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 4px;
+  font-size: 16px; color: var(--colorD); border-bottom: 1px solid transparent; transition: 0.3s;
+}
+.head-address svg { width: 17px; height: 17px; fill: none; stroke: var(--colorC); stroke-width: 1.800; stroke-linecap: round; stroke-linejoin: round; }
+.head-address:hover { color: var(--colorA); border-bottom-color: var(--colorC); }
+.map-link { display: inline-block; margin-top: 6px; font-size: 16px; color: var(--colorA); border-bottom: 1px solid currentColor; }
+.foot-col p > a { display: inline; }
 .head-phone a { font-size: 21px; font-weight: 600; color: var(--colorA); }
 .head-phone-icon { margin-right: 8px; color: var(--colorC); font-size: 20px; }
 
@@ -443,6 +454,31 @@ header nav ul li:focus-within > ul.sub-menu { display: block; }
 .quote-band em { font-style: italic; color: var(--colorC); }
 .quote-band cite { font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--plum); font-style: normal; }
 
+/* physicians page: wider biography column + credentials table
+   (χωρίς αυτό οι τίτλοι κολλούσαν με την περιγραφή τους, π.χ. «ΚολποσκόπησηΠαθολογία») */
+.doc-full .Col2 { padding-right: 6%; }
+.doc-full.home-doc-rev .Col2 { padding-right: 8%; padding-left: 6%; }
+.doc-bio { margin: 0 0 18px; }
+.creds { margin-top: 32px; border-top: 1px solid var(--line); }
+.cred { display: flex; gap: 24px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.cred-k { flex: 0 0 36%; font-weight: 600; color: var(--colorA); }
+.cred-v { flex: 1; font-size: 16px; }
+@media (max-width: 720px) {
+  .cred { flex-flow: column; gap: 4px; }
+  .cred-k { flex: 0 0 auto; }
+}
+
+/* research + clinic photos (physicians page) */
+.research, .clinic { margin: 96px 0 0; padding: 0 5vw; scroll-margin-top: 40px; }
+.research .title-A, .clinic .title-A { margin-bottom: 40px; }
+.research-intro { max-width: 80ch; margin: 0; padding: 0 16px; font-size: 20px; }
+.pubs { max-width: 90ch; margin: 32px 0 0; padding: 0 16px 0 40px; }
+.pubs li { margin-bottom: 14px; font-size: 17px; }
+.pubs a { color: var(--colorA); border-bottom: 1px solid currentColor; }
+.clinic-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 0 16px; }
+.clinic-grid figure { margin: 0; aspect-ratio: 4 / 3; overflow: hidden; }
+.clinic-grid img { width: 100%; height: 100%; object-fit: cover; }
+
 /* card grids (services / areas / blog hubs) */
 .page-grid { display: flex; flex-wrap: wrap; gap: 40px 32px; padding: 0 8vw; }
 .page-grid .Aitem { flex: 0 0 calc(33.333% - 22px); }
@@ -542,7 +578,9 @@ header nav ul li:focus-within > ul.sub-menu { display: block; }
     width: auto; padding: 0 0 0 16px; box-shadow: none;
   }
   header nav ul.sub-menu li { padding: 2px 0 2px 16px; }
-  .head-phone { top: 24px; right: 24px; }
+  header { padding-top: 88px; }
+  .head-contact { top: 20px; right: 24px; }
+  .clinic-grid { grid-template-columns: repeat(2, 1fr); }
 
   .home-cover { flex-flow: column; padding: 5vw 5vw 0; }
   .home-cover .Acolumn { flex: 1 1 auto; }
@@ -599,7 +637,12 @@ header nav ul li:focus-within > ul.sub-menu { display: block; }
   .head-logo .logo-emblem { height: 54px; }
   .head-logo .logo-wordmark { width: 190px; max-height: 90px; }
   /* phone drops into the flow — no room for it beside the logo */
-  .head-phone { position: static; justify-content: center; margin-top: 16px; }
+  header { padding-top: 28px; }
+  .head-contact { position: static; margin-top: 16px; text-align: center; }
+  .head-phone { justify-content: center; }
+  .head-address { font-size: 15px; }
+  .research, .clinic { margin-top: 64px; padding: 0 6vw; }
+  .research .title-A, .clinic .title-A, .research-intro, .clinic-grid { padding-left: 0; padding-right: 0; }
   .head-phone a { font-size: 18px; }
 
   .home-cover { padding: 8vw 6vw 0; }
